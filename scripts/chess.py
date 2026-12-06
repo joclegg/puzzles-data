@@ -7,8 +7,7 @@ with `zstd -d`, then run for example:
 
 Each level takes the puzzles in its rating band that are popular, often played
 and settled in rating, skipping any puzzle id or starting position already in
-the bank, in puzzle id order. Every app replays each line through its own move
-generator in its tests, so check a new bank by running them.
+the bank, in puzzle id order.
 """
 import argparse
 import csv
