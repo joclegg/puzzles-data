@@ -15,6 +15,11 @@ Every file is plain text, one puzzle per line.
 | `words/` | `answers.txt`, `guesses.txt` | Five Letters: one lowercase word per line. |
 | `wordwheel/` | `five.txt`, `six.txt`, `seven.txt`, `valid.txt` | `letters;placements`: the wheel's letters, then each crossword word as `WORD@row,col,A\|D` (across or down) joined by `\|`, the word using every letter first. `valid.txt` holds the accepted words, one uppercase word per line. See `wordwheel/NOTICE.md` for the word lists' licence. |
 | `crossword/` | `small.txt`, `medium.txt`, `large.txt`, `clues.txt` | Grids are `size;solution`: 11, 13 or 15, then the solution row by row in uppercase, `#` for a block. British blocked grids with 180-degree rotational symmetry; the apps number the words. `clues.txt` holds one quick clue per answer as `WORD;clue`, sorted; every answer in every grid has one. See `crossword/NOTICE.md` for the word list's licence. |
+| `chess/` | `<level>.txt` | `id\|fen\|moves\|rating\|themes\|gameUrl`: the Lichess puzzle id, the position before the opponent's last move, then space-separated UCI moves: that setup move first, then the solver's and the opponent's moves in turn. Themes are space-separated Lichess tags. See `chess/NOTICE.md` for the licence. |
+
+### Chess
+
+Chess puzzles come from the [CC0 Lichess puzzle export](https://database.lichess.org/#puzzles). Each level has 800 mating puzzles and 1,200 other tactics, by Lichess rating: beginner below 1000, easy 1000–1399, medium 1400–1799, hard 1800–2199 and expert 2200 and up. Only puzzles with a popularity of at least 75, at least 20 plays and a rating deviation of at most 100 are used, with no starting position twice. `scripts/chess.py` appends more from a downloaded export. Any move that mates counts as solving a puzzle, as on Lichess, so a line's last move need not be the only answer.
 
 ## Checking and publishing
 
