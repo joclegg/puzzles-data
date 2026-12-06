@@ -16,6 +16,12 @@ Every file is plain text, one puzzle per line.
 | `wordwheel/` | `five.txt`, `six.txt`, `seven.txt`, `valid.txt` | `letters;placements`: the wheel's letters, then each crossword word as `WORD@row,col,A\|D` (across or down) joined by `\|`, the word using every letter first. `valid.txt` holds the accepted words, one uppercase word per line. See `wordwheel/NOTICE.md` for the word lists' licence. |
 | `crossword/` | `small.txt`, `medium.txt`, `large.txt`, `clues.txt` | Grids are `size;solution`: 11, 13 or 15, then the solution row by row in uppercase, `#` for a block. British blocked grids with 180-degree rotational symmetry; the apps number the words. `clues.txt` holds one quick clue per answer as `WORD;clue`, sorted; every answer in every grid has one. See `crossword/NOTICE.md` for the word list's licence. |
 
+| `chess/` | `<level>.txt` | `id\|fen\|moves\|rating\|themes\|gameUrl`. The FEN is before the opponent's last move. The space-separated UCI moves start with that setup move, then alternate between the solver and opponent. Themes are space-separated Lichess tags. |
+
+### Chess
+
+The initial packs use the [CC0 Lichess puzzle export](https://database.lichess.org/#puzzles). Each pack has 800 mating puzzles and 1,200 other tactics. The rating bands are beginner (below 1000), easy (1000–1399), medium (1400–1799), hard (1800–2199), and expert (2200 and up). The initial selection uses popularity of at least 75, at least 20 plays, and a rating deviation of at most 100. Starting positions were deduplicated after the setup move, and all recorded lines were replayed for legality.
+
 ## Checking and publishing
 
 `scripts/banks.py` lists the published folders. `scripts/check_duplicates.py` fails if a bank holds the same puzzle twice (Slide Out blocks after the red one may be in any order); CI runs it on every push.
@@ -26,4 +32,4 @@ Every merge to `main` publishes the banks to https://joclegg.github.io/puzzles-d
 
 The generators live in puzzles-android (`./gradlew :<game>:engine:generateBank`) and puzzles-web (`scripts/solitaireBank.mjs`), and write here.
 
-Crosswords are the exception: the Crossword workflow (`.github/workflows/crossword.yml`, run by hand) generates grids in parallel jobs with `scripts/crossword.py`, from the common words in `sources/crossword/words.txt` less those in `sources/crossword/excluded.txt`, using no word in more than 2% of a run's grids and rejecting grids where two answers share a clue, and opens a pull request. Clues for any new answers are then written into `crossword/clues.txt` on that pull request; `python3 scripts/check_clues.py --list` lists the answers still missing one, and CI fails until there are none.
+Crosswords are generated in this repository: the Crossword workflow (`.github/workflows/crossword.yml`, run by hand) generates grids in parallel jobs with `scripts/crossword.py`, from the common words in `sources/crossword/words.txt` less those in `sources/crossword/excluded.txt`, using no word in more than 2% of a run's grids and rejecting grids where two answers share a clue, and opens a pull request. Clues for any new answers are then written into `crossword/clues.txt` on that pull request; `python3 scripts/check_clues.py --list` lists the answers still missing one, and CI fails until there are none.

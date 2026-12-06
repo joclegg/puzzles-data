@@ -2,7 +2,7 @@
 
 # Folders whose .txt files are puzzle banks, one puzzle per line.
 PUZZLE_FOLDERS = (
-    "sudoku", "kakuro", "slideout", "solitaire", "wordwheel", "crossword",
+    "sudoku", "kakuro", "slideout", "solitaire", "wordwheel", "crossword", "chess",
 )
 # Everything published, the word lists included.
 PUBLISHED_FOLDERS = PUZZLE_FOLDERS + ("words",)

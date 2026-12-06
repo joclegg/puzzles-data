@@ -6,6 +6,8 @@ from banks import PUZZLE_FOLDERS
 
 
 def key(folder, line):
+    if folder == "chess":
+        return line.split("|", 1)[0]
     if folder == "slideout":
         blocks = line.split(";")[1].split(",")
         return (blocks[0], tuple(sorted(blocks[1:])))
