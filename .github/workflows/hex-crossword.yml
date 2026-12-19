@@ -1,0 +1,104 @@
+name: Hex crossword
+
+# Generates hex crossword grids in parallel shards, one bank per size (small,
+# medium and large, radius 4, 5 and 6), and commits them to the branch it runs
+# on. Runs on every push to a branch that changes the generator or this
+# workflow (pushes the workflow makes itself don't trigger it), or by hand.
+# Hex grids only use answers that already have a clue in crossword/clues.txt.
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - .github/workflows/hex-crossword.yml
+      - scripts/hex_crossword.py
+  workflow_dispatch:
+    inputs:
+      count:
+        description: Grids to add per size
+        default: "3000"
+      shards:
+        description: Parallel jobs per size
+        default: "5"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.plan.outputs.shards }}
+    steps:
+      - id: plan
+        env:
+          SHARDS: ${{ inputs.shards || '5' }}
+        run: python3 -c "import json, os; print('shards=' + json.dumps(list(range(int(os.environ['SHARDS'])))))" >> "$GITHUB_OUTPUT"
+
+  generate:
+    needs: plan
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        radius: [4, 5, 6]
+        shard: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate this shard's share
+        env:
+          COUNT: ${{ inputs.count || '3000' }}
+          SHARDS: ${{ inputs.shards || '5' }}
+        run: |
+          share=$(( (COUNT + SHARDS - 1) / SHARDS ))
+          python3 scripts/hex_crossword.py ${{ matrix.radius }} $share \
+            --seed ${{ github.run_id }}${{ matrix.radius }}${{ matrix.shard }} \
+            --out out/${{ matrix.radius }}-${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hex-grids-${{ matrix.radius }}-${{ matrix.shard }}
+          path: out/
+
+  merge:
+    needs: generate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: hex-grids-*
+          path: out
+          merge-multiple: true
+      - name: Append new grids to the banks
+        env:
+          COUNT: ${{ inputs.count || '3000' }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          names = {4: "small", 5: "medium", 6: "large"}
+          count = int(os.environ["COUNT"])
+          for radius, name in names.items():
+              bank = Path("crossword") / f"hex-{name}.txt"
+              seen = set(bank.read_text().splitlines()) if bank.exists() else set()
+              new = []
+              for shard in sorted(Path("out").glob(f"{radius}-*.txt"),
+                                  key=lambda p: int(p.stem.split("-")[1])):
+                  for line in shard.read_text().splitlines():
+                      if line and line not in seen and len(new) < count:
+                          seen.add(line)
+                          new.append(line)
+              with bank.open("a") as f:
+                  f.writelines(line + "\n" for line in new)
+              print(f"{bank}: added {len(new)}")
+          PY
+      - run: python3 scripts/check_duplicates.py
+      - run: python3 scripts/check_clues.py
+      - name: Commit the grids to this branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add crossword
+          git commit -m "Add hex crossword grids"
+          git push origin HEAD:${{ github.ref_name }}
