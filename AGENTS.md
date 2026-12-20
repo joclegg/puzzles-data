@@ -13,6 +13,7 @@ The puzzle banks and word lists the Android, iOS and web apps download from http
 | `scripts/banks.py` | The list of published folders, used by the other scripts and the publish workflow. |
 | `scripts/check_duplicates.py` | Fails if a bank holds the same puzzle twice. |
 | `scripts/crossword.py` | Crossword grids, run by `.github/workflows/crossword.yml`. |
+| `scripts/hex_crossword.py` | Hex crossword grids, run by `.github/workflows/hex-crossword.yml`. |
 | `scripts/chess.py` | Appends Chess puzzles from a downloaded Lichess puzzle export. |
 | `scripts/check_clues.py` | Fails if a crossword answer has no clue; `--list` prints the missing ones. |
 | `scripts/manifest.py` | Writes `manifest.json`: each file's SHA-256 and line count. |

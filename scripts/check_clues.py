@@ -5,6 +5,8 @@ With --list, prints the missing answers instead, one per line, sorted.
 import sys
 from pathlib import Path
 
+from hex_crossword import answers as hex_answers
+
 ROOT = Path(__file__).resolve().parent.parent
 FOLDER = ROOT / "crossword"
 
@@ -28,11 +30,12 @@ def main():
                  clues.read_text().splitlines() if line}
     missing = set()
     for name in ("small", "medium", "large"):
-        bank = FOLDER / f"{name}.txt"
-        if bank.exists():
-            for line in bank.read_text().splitlines():
-                if line:
-                    missing.update(w for w in answers(line) if w not in clued)
+        for prefix, read in (("", answers), ("hex-", hex_answers)):
+            bank = FOLDER / f"{prefix}{name}.txt"
+            if bank.exists():
+                for line in bank.read_text().splitlines():
+                    if line:
+                        missing.update(w for w in read(line) if w not in clued)
     if "--list" in sys.argv:
         print("\n".join(sorted(missing)))
         return 0
